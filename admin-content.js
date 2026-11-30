@@ -53,6 +53,11 @@ function renderImages() {
   const story = state.settings?.story_url || state.gallery[1] || fallback;
   $('heroPreview').src = hero;
   $('storyPreview').src = story;
+  const logo = state.settings?.logo_url || '';
+  $('logoPreview').hidden = !logo;
+  $('logoPreview').src = logo;
+  $('logoEmpty').hidden = Boolean(logo);
+  $('removeLogo').disabled = !logo;
   $('heroUrl').textContent = hero ? (state.galleryNames[state.gallery.indexOf(hero)] || 'Selected gallery image') : 'No image selected';
   $('storyUrl').textContent = story ? (state.galleryNames[state.gallery.indexOf(story)] || 'Selected gallery image') : 'No image selected';
 }
@@ -181,6 +186,52 @@ $('galleryList').addEventListener('click', async event => {
     console.error(error);
     message('That gallery change could not be saved.', 'error');
     await loadSettings();
+  }
+});
+
+$('logoUpload').addEventListener('change', async event => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+    message('Choose a PNG, JPG or WebP image.', 'error');
+    event.target.value = '';
+    return;
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    message('Logo must be 5 MB or smaller.', 'error');
+    event.target.value = '';
+    return;
+  }
+  try {
+    message('Uploading logo…');
+    const extension = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+    const path = `site-branding/logo-${Date.now()}-${Math.random().toString(36).slice(2)}.${extension}`;
+    const { error } = await sb.storage.from('product-photos').upload(path, file, {
+      cacheControl: '3600',
+      upsert: false,
+      contentType: file.type
+    });
+    if (error) throw error;
+    const { data } = sb.storage.from('product-photos').getPublicUrl(path);
+    if (!data?.publicUrl) throw new Error('Could not create a public logo URL.');
+    await saveSettings({ logo_url: data.publicUrl });
+    event.target.value = '';
+    message('Logo updated on the live site.', 'ok');
+  } catch (error) {
+    console.error(error);
+    message(error.message || 'Logo upload failed. Please try again.', 'error');
+  }
+});
+
+$('removeLogo').addEventListener('click', async () => {
+  if (!state.settings?.logo_url) return;
+  try {
+    message('Switching back to the text wordmark…');
+    await saveSettings({ logo_url: null });
+    message('Text wordmark restored on the live site.', 'ok');
+  } catch (error) {
+    console.error(error);
+    message('Could not remove the custom logo.', 'error');
   }
 });
 
