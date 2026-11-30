@@ -5,6 +5,7 @@ let allProducts = [];
 let cart = JSON.parse(localStorage.getItem('mlb-cart') || '[]');
 let activeCat = 'all';
 let query = '';
+const collapsedCategories = new Set();
 let site = {
   hero_url: 'images/cake-01.jpg', story_url: 'images/cake-02.jpg',
   gallery_urls: Array.from({length:18}, (_, i) => `images/cake-${String(i + 1).padStart(2, '0')}.jpg`),
@@ -56,7 +57,7 @@ function renderProducts(){
   const categories=activeCat==='all' ? [...categoryOrder.filter(cat=>grouped[cat]), ...Object.keys(grouped).filter(cat=>!categoryOrder.includes(cat))] : [activeCat];
   grid.innerHTML=categories.map(category=>{
     const products=grouped[category]||[]; if(!products.length)return '';
-    return `<section class="menu-category" data-category="${esc(category)}"><h3 class="menu-category-title">${esc(category)}</h3><div class="menu-category-list">${products.map((p,index)=>{const src=p.photo_url||site.gallery_urls[index%site.gallery_urls.length];return `<article class="product-card" data-id="${esc(p.id)}"><div class="product-thumb"><img src="${esc(src)}" alt="${esc(p.name||'Fresh bake')}" loading="lazy"><span class="product-tag">${esc(p.category||'Fresh bake')}</span><span class="view-pill">View ↗</span></div><div class="product-details"><h3 class="product-title">${esc(p.name||'Fresh bake')}</h3><p class="product-desc">${esc(p.description||'Handmade and freshly prepared to order.')}</p><div class="product-footer"><span class="product-price">${money(p.price)}</span><button class="add-btn" type="button" data-add="${esc(p.id)}">Add +</button></div></div></article>`}).join('')}</div></section>`;
+    const isCollapsed=collapsedCategories.has(category); return `<section class="menu-category${isCollapsed?' collapsed':''}" data-category="${esc(category)}"><button class="menu-category-toggle" type="button" data-toggle-category="${esc(category)}" aria-expanded="${!isCollapsed}"><span class="menu-category-title">${esc(category)}</span><span class="category-chevron" aria-hidden="true">⌄</span></button><div class="menu-category-list">${products.map((p,index)=>{const src=p.photo_url||site.gallery_urls[index%site.gallery_urls.length];return `<article class="product-card" data-id="${esc(p.id)}"><div class="product-thumb"><img src="${esc(src)}" alt="${esc(p.name||'Fresh bake')}" loading="lazy"><span class="product-tag">${esc(p.category||'Fresh bake')}</span><span class="view-pill">View ↗</span></div><div class="product-details"><h3 class="product-title">${esc(p.name||'Fresh bake')}</h3><p class="product-desc">${esc(p.description||'Handmade and freshly prepared to order.')}</p><div class="product-footer"><span class="product-price">${money(p.price)}</span><button class="add-btn" type="button" data-add="${esc(p.id)}">Add +</button></div></div></article>`}).join('')}</div></section>`;
   }).join('');
 }
 async function fetchProducts(){
@@ -123,6 +124,18 @@ function openLightbox(src){const box=document.getElementById('lightbox'),image=d
 function closeLightbox(){document.getElementById('lightbox')?.classList.remove('active');}
 
 document.addEventListener('click',event=>{
+  const categoryToggle=event.target.closest('[data-toggle-category]');
+  if(categoryToggle){
+    if(window.matchMedia('(max-width: 600px)').matches){
+      const category=categoryToggle.dataset.toggleCategory;
+      if(collapsedCategories.has(category)) collapsedCategories.delete(category); else collapsedCategories.add(category);
+      const section=categoryToggle.closest('.menu-category');
+      const collapsed=collapsedCategories.has(category);
+      section?.classList.toggle('collapsed',collapsed);
+      categoryToggle.setAttribute('aria-expanded',String(!collapsed));
+    }
+    return;
+  }
   const add=event.target.closest('[data-add]');if(add){event.stopPropagation();addProduct(add.dataset.add);return;}
   const remove=event.target.closest('[data-remove]');if(remove){cart.splice(Number(remove.dataset.remove),1);renderCart();return;}
   const modalAdd=event.target.closest('[data-modal-add]');if(modalAdd){addProduct(modalAdd.dataset.modalAdd);closeProduct();return;}
