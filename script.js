@@ -51,7 +51,7 @@ function renderProducts(){
   let list=activeCat==='all'?allProducts:allProducts.filter(p=>(p.category||'').toLowerCase()===activeCat.toLowerCase());
   if(query) list=list.filter(p=>(`${p.name||''} ${p.description||''} ${p.category||''}`).toLowerCase().includes(query.toLowerCase()));
   if(!list.length){grid.innerHTML='<div class="empty-cart"><h4>Nothing here yet.</h4><p>Try another search.</p></div>';return;}
-  const categoryOrder=['Cakes','Tins','Tubs','Brownies','Cheesecakes','Cupcakes'];
+  const categoryOrder=['Cakes','Tins','Tubs','Brownies','Cheesecakes','Cookies'];
   const grouped={};
   list.forEach(p=>{const category=p.category||'Other';(grouped[category] ||= []).push(p);});
   const categories=activeCat==='all' ? [...categoryOrder.filter(cat=>grouped[cat]), ...Object.keys(grouped).filter(cat=>!categoryOrder.includes(cat))] : [activeCat];
@@ -101,7 +101,7 @@ function initQuiz(){
     const text=`${product.name||''} ${product.description||''} ${product.category||''}`.toLowerCase(),category=String(product.category||'').toLowerCase();let score=0;
     if(answers.occasion==='celebration')score+=category==='cakes'?4:2;
     if(answers.occasion==='gifting')score+=category==='cheesecakes'||category==='cakes'?3:2;
-    if(answers.occasion==='craving')score+=category==='brownies'||category==='cupcakes'?4:2;
+    if(answers.occasion==='craving')score+=category==='brownies'||category==='cookies'?4:2;
     if(answers.flavour==='chocolate'&&/chocolate|cocoa|mud|truffle|brownie|hazelnut|biscoff/.test(text))score+=5;
     if(answers.flavour==='fruit'&&/berry|strawberr|fruit|mango|lemon|raspberr|blueberr/.test(text))score+=5;
     if(answers.flavour==='anything')score+=2;
