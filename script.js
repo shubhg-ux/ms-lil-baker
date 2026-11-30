@@ -48,9 +48,16 @@ function fallbackProducts(){
 function renderProducts(){
   const grid=document.getElementById('productGrid'); if(!grid) return;
   let list=activeCat==='all'?allProducts:allProducts.filter(p=>(p.category||'').toLowerCase()===activeCat.toLowerCase());
-  if(query) list=list.filter(p=>`${p.name||''} ${p.description||''} ${p.category||''}`.toLowerCase().includes(query.toLowerCase()));
-  if(!list.length){grid.innerHTML='<div class="empty-cart"><h4>Nothing here yet.</h4><p>Try another category or search.</p></div>';return;}
-  grid.innerHTML=list.map((p,index)=>{const src=p.photo_url||site.gallery_urls[index%site.gallery_urls.length];return `<article class="product-card" data-id="${esc(p.id)}"><div class="product-thumb"><img src="${esc(src)}" alt="${esc(p.name||'Fresh bake')}" loading="lazy"><span class="product-tag">${esc(p.category||'Fresh bake')}</span><span class="view-pill">View ↗</span></div><div class="product-details"><h3 class="product-title">${esc(p.name||'Fresh bake')}</h3><p class="product-desc">${esc(p.description||'Handmade and freshly prepared to order.')}</p><div class="product-footer"><span class="product-price">${money(p.price)}</span><button class="add-btn" type="button" data-add="${esc(p.id)}">Add +</button></div></div></article>`}).join('');
+  if(query) list=list.filter(p=>(`${p.name||''} ${p.description||''} ${p.category||''}`).toLowerCase().includes(query.toLowerCase()));
+  if(!list.length){grid.innerHTML='<div class="empty-cart"><h4>Nothing here yet.</h4><p>Try another search.</p></div>';return;}
+  const categoryOrder=['Cakes','Tins','Brownies','Cheesecakes','Cupcakes'];
+  const grouped={};
+  list.forEach(p=>{const category=p.category||'Other';(grouped[category] ||= []).push(p);});
+  const categories=activeCat==='all' ? [...categoryOrder.filter(cat=>grouped[cat]), ...Object.keys(grouped).filter(cat=>!categoryOrder.includes(cat))] : [activeCat];
+  grid.innerHTML=categories.map(category=>{
+    const products=grouped[category]||[]; if(!products.length)return '';
+    return `<section class="menu-category" data-category="${esc(category)}"><h3 class="menu-category-title">${esc(category)}</h3><div class="menu-category-list">${products.map((p,index)=>{const src=p.photo_url||site.gallery_urls[index%site.gallery_urls.length];return `<article class="product-card" data-id="${esc(p.id)}"><div class="product-thumb"><img src="${esc(src)}" alt="${esc(p.name||'Fresh bake')}" loading="lazy"><span class="product-tag">${esc(p.category||'Fresh bake')}</span><span class="view-pill">View ↗</span></div><div class="product-details"><h3 class="product-title">${esc(p.name||'Fresh bake')}</h3><p class="product-desc">${esc(p.description||'Handmade and freshly prepared to order.')}</p><div class="product-footer"><span class="product-price">${money(p.price)}</span><button class="add-btn" type="button" data-add="${esc(p.id)}">Add +</button></div></div></article>`}).join('')}</div></section>`;
+  }).join('');
 }
 async function fetchProducts(){
   if(!sb){allProducts=fallbackProducts();renderProducts();return;}
