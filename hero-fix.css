@@ -6,3 +6,41 @@
 .hero-copy{min-width:0}.hero h1{max-width:760px;overflow-wrap:normal;word-break:normal}
 @media(max-width:850px){.hero{grid-template-columns:1fr;gap:0}.hero-copy{max-width:100%}.hero h1{max-width:100%;font-size:clamp(50px,12.8vw,78px);line-height:.94;letter-spacing:-.045em}}
 @media(max-width:520px){.eyebrow{white-space:normal}.hero h1{font-size:clamp(47px,13vw,64px);line-height:.94;letter-spacing:-.04em}}
+
+
+/* Final mobile layout overrides — loaded after the finishing layer */
+@media(max-width:760px){
+  html,body{width:100%;max-width:100%;overflow-x:hidden}
+  body{position:relative}
+  .navbar{
+    height:60px!important;min-height:60px!important;width:100%;max-width:100%;
+    flex-wrap:nowrap!important;gap:8px;padding:0 14px!important;
+    overflow:hidden
+  }
+  .navbar>.brand{display:block;flex:1 1 auto;min-width:0;max-width:calc(100% - 58px);white-space:nowrap}
+  .navbar>.brand small{display:none}
+  .navbar>.bag-btn{display:inline-flex;flex:0 0 42px;width:42px;align-items:center;justify-content:center;margin:0 0 0 auto;padding:7px 4px}
+  .navbar .nav-links{display:none!important}
+  .hero{width:100%;max-width:100%;overflow:hidden;grid-template-columns:minmax(0,1fr)}
+  .hero-copy,.hero-visual{width:100%;min-width:0;max-width:100%}
+  .hero-visual{overflow:hidden!important;contain:paint}
+  .hero-visual .orbit-one,.hero-visual .orbit-two{max-width:none;pointer-events:none}
+  .section,.gallery-section,.menu,.find-bake,.box-section,.story{
+    width:100%;max-width:100%;min-width:0;overflow-x:clip
+  }
+  .section-top,.menu-toolbar,.product-grid,.menu-category,.menu-category-list,
+  .find-bake-card,.quiz-shell,.box-card,.box-builder,.box-builder-grid,.story-copy{
+    min-width:0;max-width:100%
+  }
+  .photo-rail{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+  .product-card{width:100%;max-width:100%;min-width:0}
+  .product-details{min-width:0;max-width:100%}
+  .treat-list,.treat-card,.treat-info{min-width:0;max-width:100%}
+  .final-cta{width:auto;max-width:calc(100% - 28px);margin-left:14px;margin-right:14px}
+  footer{width:100%;max-width:100%;min-width:0}
+}
+@media(max-width:380px){
+  .navbar{padding-left:11px!important;padding-right:11px!important}
+  .navbar>.brand{font-size:18px}
+  .bag-btn{flex-basis:40px!important;width:40px!important}
+}
