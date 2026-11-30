@@ -151,3 +151,7 @@ main,.navbar,footer,.section,.hero{min-width:0;max-width:100%}
 .brand.has-custom-logo{display:inline-flex;align-items:center;gap:10px;max-width:100%}
 .brand.has-custom-logo .brand-text{display:none}
 footer .brand.has-custom-logo .site-logo{max-width:160px;height:42px}
+
+/* Closer crop for Strawberry Chocolate Cloud Cake */
+.strawberry-cloud-zoom img{transform:scale(1.22);transform-origin:center center}
+.product-card:hover .strawberry-cloud-zoom img{transform:scale(1.27)}
