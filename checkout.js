@@ -7,7 +7,7 @@ const Checkout = (() => {
     const cart=getCart(); if(!cart.length){alert('Your bag is empty. Add a bake first.');return;}
     const modal=document.getElementById('orderModal'), summary=document.getElementById('orderSummary');
     const total=cart.reduce((sum,item)=>sum+Number(item.price||0),0);
-    summary.innerHTML=cart.map((item,i)=>`<div class="checkout-line"><span>${i+1}. ${esc(item.name)} <small>${esc(item.details||'')}</small></span><strong>${money(item.price)}</strong></div>`).join('')+`<div class="checkout-total"><span>Total</span><strong>${money(total)}</strong></div>`;
+    summary.innerHTML=cart.map((item,i)=>`<div class="checkout-line"><span>${i+1}. ${esc(item.name)} <small>${esc(item.details||'')}${item.packaging?' · '+esc(item.packaging==='Steel Tin'?'Premium Packaging: Steel Tin':'Standard Packaging: Cardboard Box'):''}</small></span><strong>${money(item.price)}</strong></div>`).join('')+`<div class="checkout-total"><span>Total</span><strong>${money(total)}</strong></div>`;
     modal.classList.add('active');modal.setAttribute('aria-hidden','false');document.getElementById('orderName')?.focus();
   }
   function closeModal(){const modal=document.getElementById('orderModal');modal?.classList.remove('active');modal?.setAttribute('aria-hidden','true');}
@@ -20,7 +20,7 @@ const Checkout = (() => {
     if(!client){alert('Order system is unavailable right now. Please try again shortly.');return;}
     button.disabled=true;button.textContent='Placing order…';
     const total=cart.reduce((sum,item)=>sum+Number(item.price||0),0);
-    const items=cart.map(item=>({id:item.id,name:item.name,price:Number(item.price||0),details:item.details||'',qty:1}));
+    const items=cart.map(item=>({id:item.id,name:item.name,price:Number(item.price||0),base_price:Number(item.basePrice??item.price??0),details:item.details||'',packaging:item.packaging||null,packaging_charge:Number(item.packagingCharge||0),qty:1}));
     const {data,error}=await client.rpc('place_customer_order',{
       p_customer_name:name,
       p_phone:phone,
