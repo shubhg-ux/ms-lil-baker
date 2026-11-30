@@ -29,6 +29,29 @@ function showAdmin() {
   loadProductList();
 }
 
+document.getElementById("forgotBtn").addEventListener("click", async () => {
+  const email = document.getElementById("loginEmail").value.trim();
+  const msg = document.getElementById("loginMsg");
+  msg.className = "form-msg";
+  if (!email) {
+    msg.classList.add("error");
+    msg.textContent = "Enter your admin email first.";
+    return;
+  }
+  const btn = document.getElementById("forgotBtn");
+  btn.disabled = true;
+  btn.textContent = "Sending…";
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+    redirectTo: "https://shubhg-ux.github.io/ms-lil-baker/reset-password.html"
+  });
+  btn.disabled = false;
+  btn.textContent = "Forgot password?";
+  msg.classList.add(error ? "error" : "ok");
+  msg.textContent = error
+    ? (error.message || "Could not send reset email.")
+    : "Reset email sent. Check your inbox.";
+});
+
 document.getElementById("loginBtn").addEventListener("click", async () => {
   const email = document.getElementById("loginEmail").value.trim();
   const password = document.getElementById("loginPassword").value;
