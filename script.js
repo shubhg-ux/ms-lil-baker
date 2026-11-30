@@ -59,6 +59,15 @@ function renderProducts(){
     const products=grouped[category]||[]; if(!products.length)return '';
     const isCollapsed=collapsedCategories.has(category); return `<section class="menu-category${isCollapsed?' collapsed':''}" data-category="${esc(category)}"><button class="menu-category-toggle" type="button" data-toggle-category="${esc(category)}" aria-expanded="${!isCollapsed}"><span class="menu-category-title">${esc(category)}</span><span class="category-chevron" aria-hidden="true">⌄</span></button><div class="menu-category-list">${products.map((p,index)=>{const src=p.photo_url||site.gallery_urls[index%site.gallery_urls.length];return `<article class="product-card" data-id="${esc(p.id)}"><div class="product-thumb"><img src="${esc(src)}" alt="${esc(p.name||'Fresh bake')}" loading="lazy"><span class="product-tag">${esc(p.category||'Fresh bake')}</span><span class="view-pill">View ↗</span></div><div class="product-details"><h3 class="product-title">${esc(p.name||'Fresh bake')}</h3><p class="product-desc">${esc(p.description||'Handmade and freshly prepared to order.')}</p><div class="product-footer"><span class="product-price">${money(p.price)}</span><button class="add-btn" type="button" data-add="${esc(p.id)}">Add +</button></div></div></article>`}).join('')}</div></section>`;
   }).join('');
+  grid.querySelectorAll('[data-toggle-category]').forEach(toggle=>{
+    toggle.addEventListener('click',()=>{
+      const category=toggle.dataset.toggleCategory;
+      const section=toggle.closest('.menu-category');
+      const collapsed=section?.classList.toggle('collapsed') ?? false;
+      toggle.setAttribute('aria-expanded',String(!collapsed));
+      if(collapsed) collapsedCategories.add(category); else collapsedCategories.delete(category);
+    });
+  });
 }
 async function fetchProducts(){
   if(!sb){allProducts=fallbackProducts();renderProducts();return;}
@@ -124,16 +133,6 @@ function openLightbox(src){const box=document.getElementById('lightbox'),image=d
 function closeLightbox(){document.getElementById('lightbox')?.classList.remove('active');}
 
 document.addEventListener('click',event=>{
-  const categoryToggle=event.target.closest('[data-toggle-category]');
-  if(categoryToggle){
-    const category=categoryToggle.dataset.toggleCategory;
-    if(collapsedCategories.has(category)) collapsedCategories.delete(category); else collapsedCategories.add(category);
-    const section=categoryToggle.closest('.menu-category');
-    const collapsed=collapsedCategories.has(category);
-    section?.classList.toggle('collapsed',collapsed);
-    categoryToggle.setAttribute('aria-expanded',String(!collapsed));
-    return;
-  }
   const add=event.target.closest('[data-add]');if(add){event.stopPropagation();addProduct(add.dataset.add);return;}
   const remove=event.target.closest('[data-remove]');if(remove){cart.splice(Number(remove.dataset.remove),1);renderCart();return;}
   const modalAdd=event.target.closest('[data-modal-add]');if(modalAdd){addProduct(modalAdd.dataset.modalAdd);closeProduct();return;}
@@ -144,6 +143,11 @@ document.addEventListener('click',event=>{
 document.addEventListener('DOMContentLoaded',async()=>{
   const quizCss=document.createElement('link');quizCss.rel='stylesheet';quizCss.href='quiz.css';document.head.appendChild(quizCss);
   await fetchSiteSettings();applySiteCopy();initGallery();renderCart();fetchProducts();initQuiz();
+  document.getElementById('mainBrand')?.addEventListener('click',event=>{
+    event.preventDefault();
+    window.scrollTo({top:0,behavior:'smooth'});
+    history.replaceState(null,'','#top');
+  });
   document.getElementById('categoryTabs')?.addEventListener('click',event=>{const button=event.target.closest('button');if(!button)return;document.querySelectorAll('.filters button').forEach(item=>item.classList.remove('active'));button.classList.add('active');activeCat=button.dataset.cat;renderProducts();});
   document.getElementById('searchInput')?.addEventListener('input',event=>{query=event.target.value;renderProducts();});
   document.getElementById('cartBtn')?.addEventListener('click',openCart);document.getElementById('closeCart')?.addEventListener('click',closeCart);document.getElementById('cartOverlay')?.addEventListener('click',closeCart);
