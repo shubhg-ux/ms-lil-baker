@@ -213,7 +213,7 @@ function renderList() {
   });
 
   list.innerHTML = Object.keys(groups).map(cat => `
-    <div class="cat-group-label">${escapeHtml(cat)}</div>
+    <div class="cat-group-label">${escapeHtml(cat === 'Cakes' ? 'Tea Time Cakes' : cat)}</div>
     ${groups[cat].map(p => `
       <div class="product-row ${p.is_available ? "" : "unavailable"}" data-id="${p.id}">
         ${p.photo_url
