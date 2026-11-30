@@ -126,14 +126,12 @@ function closeLightbox(){document.getElementById('lightbox')?.classList.remove('
 document.addEventListener('click',event=>{
   const categoryToggle=event.target.closest('[data-toggle-category]');
   if(categoryToggle){
-    if(window.matchMedia('(max-width: 600px)').matches){
-      const category=categoryToggle.dataset.toggleCategory;
-      if(collapsedCategories.has(category)) collapsedCategories.delete(category); else collapsedCategories.add(category);
-      const section=categoryToggle.closest('.menu-category');
-      const collapsed=collapsedCategories.has(category);
-      section?.classList.toggle('collapsed',collapsed);
-      categoryToggle.setAttribute('aria-expanded',String(!collapsed));
-    }
+    const category=categoryToggle.dataset.toggleCategory;
+    if(collapsedCategories.has(category)) collapsedCategories.delete(category); else collapsedCategories.add(category);
+    const section=categoryToggle.closest('.menu-category');
+    const collapsed=collapsedCategories.has(category);
+    section?.classList.toggle('collapsed',collapsed);
+    categoryToggle.setAttribute('aria-expanded',String(!collapsed));
     return;
   }
   const add=event.target.closest('[data-add]');if(add){event.stopPropagation();addProduct(add.dataset.add);return;}
