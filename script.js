@@ -32,7 +32,7 @@ function syncCart(){
 function renderCart(){
   const box = document.getElementById('cartItemsContainer'); if(!box) return;
   if(!cart.length){ box.innerHTML = '<div class="empty-cart"><div class="empty-heart">♡</div><h4>Your basket is waiting.</h4><p>Add a little something sweet.</p></div>'; syncCart(); return; }
-  box.innerHTML = cart.map((item,index) => `<div class="cart-line"><div><strong>${esc(item.name)}</strong><small>${esc(item.details || 'Freshly baked to order')}</small><b>${money(item.price)}</b></div><button type="button" data-remove="${index}">Remove</button></div>`).join(''); syncCart();
+  box.innerHTML = cart.map((item,index) => `<div class="cart-line"><div><strong>${esc(item.name)}</strong><small>${esc(item.details || 'Freshly baked to order')}${item.packaging? ' · '+esc(item.packaging==='Steel Tin'?'Premium Packaging: Steel Tin':'Standard Packaging: Cardboard Box'):''}</small><b>${money(item.price)}</b>${item.packagingCharge?'<small>Includes '+money(item.packagingCharge)+' premium packaging</small>':''}</div><button type="button" data-remove="${index}">Remove</button></div>`).join(''); syncCart();
 }
 function openCart(){ renderCart(); document.getElementById('cartDrawer')?.classList.add('active'); document.getElementById('cartOverlay')?.classList.add('active'); }
 function closeCart(){ document.getElementById('cartDrawer')?.classList.remove('active'); document.getElementById('cartOverlay')?.classList.remove('active'); }
@@ -84,7 +84,34 @@ async function fetchSiteSettings(){
   if(!Array.isArray(site.gallery_names)) site.gallery_names=site.gallery_urls.map((_,i)=>`Cake ${String(i+1).padStart(2,'0')}`);
 }
 function productById(id){return allProducts.find(p=>String(p.id)===String(id));}
-function addProduct(id){const product=productById(id);if(!product)return;cart.push({id:product.id,name:product.name||'Fresh bake',price:Number(product.price||0),details:product.category||''});openCart();}
+function addProduct(id){
+  const product=productById(id);if(!product)return;
+  if(String(product.category||'').trim().toLowerCase()==='tins'){openPackagingChoice(product);return;}
+  addProductToCart(product,'Cardboard Box',0);openCart();
+}
+function addProductToCart(product,packaging,packagingCharge){
+  const basePrice=Number(product.price||0),extra=Number(packagingCharge||0);
+  cart.push({id:product.id,name:product.name||'Fresh bake',basePrice,packaging,packagingCharge:extra,price:basePrice+extra,details:product.category||''});
+  openCart();
+}
+function openPackagingChoice(product){
+  let modal=document.getElementById('packagingChoiceModal');
+  if(!modal){
+    modal=document.createElement('div');modal.id='packagingChoiceModal';modal.className='packaging-choice-overlay';
+    modal.innerHTML='<div class="packaging-choice-card" role="dialog" aria-modal="true" aria-labelledby="packagingChoiceTitle"><button type="button" class="packaging-choice-close" aria-label="Close">×</button><span class="eyebrow">A little packaging choice</span><h2 id="packagingChoiceTitle">Choose your packaging</h2><p class="packaging-choice-product"></p><button type="button" class="packaging-option" data-packaging="standard"><span><strong>Standard Packaging</strong><small>Cardboard Box</small></span><b>Included</b></button><button type="button" class="packaging-option" data-packaging="premium"><span><strong>Premium Packaging</strong><small>Steel Tin</small></span><b>+ ₹50</b></button><p class="packaging-choice-note">Premium packaging adds ₹50 to this cookie tin.</p></div>';
+    document.body.appendChild(modal);
+    const style=document.createElement('style');style.textContent='.packaging-choice-overlay{position:fixed;inset:0;z-index:500;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(35,22,18,.56);backdrop-filter:blur(7px)}.packaging-choice-overlay.active{display:flex}.packaging-choice-card{position:relative;width:min(440px,100%);padding:28px;background:var(--paper,#fffaf5);border:1px solid var(--line,#eadbd2);border-radius:22px;box-shadow:0 24px 70px rgba(35,22,18,.25)}.packaging-choice-card h2{font-family:var(--display,Georgia);font-size:30px;line-height:1.1;margin:10px 0}.packaging-choice-product{color:var(--muted,#806d65);font-size:13px;margin:0 0 18px}.packaging-choice-close{position:absolute;right:15px;top:13px;border:0;background:transparent;font-size:27px;cursor:pointer}.packaging-option{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:15px;margin:8px 0;border:1px solid var(--line,#eadbd2);border-radius:13px;background:#fff;cursor:pointer;color:var(--ink,#34231f)}.packaging-option:hover,.packaging-option:focus{border-color:var(--berry,#9c4d5e);outline:0}.packaging-option span{display:grid;gap:4px}.packaging-option small,.packaging-choice-note{color:var(--muted,#806d65);font-size:12px}.packaging-choice-note{margin:12px 0 0}@media(max-width:480px){.packaging-choice-card{padding:23px 18px}}';document.head.appendChild(style);
+    modal.addEventListener('click',event=>{
+      if(event.target===modal||event.target.closest('.packaging-choice-close')){modal.classList.remove('active');return;}
+      const option=event.target.closest('[data-packaging]');if(!option)return;
+      const selected=modal._product, premium=option.dataset.packaging==='premium';
+      modal.classList.remove('active');addProductToCart(selected,premium?'Steel Tin':'Cardboard Box',premium?50:0);
+    });
+  }
+  modal._product=product;
+  modal.querySelector('.packaging-choice-product').textContent=product.name||'Cookie tin';
+  modal.classList.add('active');
+}
 function openProduct(product){
   const src=product.photo_url||site.gallery_urls[0],modal=document.getElementById('productModal'),content=document.getElementById('productModalContent');if(!modal||!content)return;
   content.innerHTML=`<div class="modal-photo"><img src="${esc(src)}" alt="${esc(product.name||'Fresh bake')}"></div><div class="modal-info"><div class="eyebrow">${esc(product.category||'Fresh bake')}</div><h2>${esc(product.name||'Fresh bake')}</h2><p>${esc(product.description||'Handmade and freshly prepared to order.')}</p><div class="modal-price">${money(product.price)}</div><button class="btn primary" type="button" data-modal-add="${esc(product.id)}">Add to bag +</button></div>`;
@@ -165,5 +192,5 @@ document.addEventListener('DOMContentLoaded',async()=>{
   document.getElementById('cartBtn')?.addEventListener('click',openCart);document.getElementById('closeCart')?.addEventListener('click',closeCart);document.getElementById('cartOverlay')?.addEventListener('click',closeCart);
   document.getElementById('closeProduct')?.addEventListener('click',closeProduct);document.getElementById('productModal')?.addEventListener('click',event=>{if(event.target.id==='productModal')closeProduct();});
   document.getElementById('closeLightbox')?.addEventListener('click',closeLightbox);document.getElementById('lightbox')?.addEventListener('click',event=>{if(event.target.id==='lightbox')closeLightbox();});
-  document.getElementById('whatsappCheckoutBtn')?.addEventListener('click',()=>{if(!cart.length)return;const total=cart.reduce((sum,item)=>sum+Number(item.price||0),0),number=String(site.whatsapp_number||'').replace(/\D/g,'');if(!number)return;const text='Hi Ms. Lil Baker! 🧁\nI would like to order:\n\n'+cart.map((item,i)=>`${i+1}. ${item.name} — ${money(item.price)}${item.details?` (${item.details})`:''}`).join('\n')+`\n\nTotal: ${money(total)}\nPlease confirm availability!`;window.open(`https://wa.me/${number}?text=${encodeURIComponent(text)}`,'_blank','noopener');});
+  document.getElementById('whatsappCheckoutBtn')?.addEventListener('click',()=>{if(!cart.length)return;const total=cart.reduce((sum,item)=>sum+Number(item.price||0),0),number=String(site.whatsapp_number||'').replace(/\D/g,'');if(!number)return;const text='Hi Ms. Lil Baker! 🧁\nI would like to order:\n\n'+cart.map((item,i)=>`${i+1}. ${item.name} — ${money(item.price)}${item.details?` (${item.details})`:''}${item.packaging?` | ${item.packaging==='Steel Tin'?'Premium Packaging: Steel Tin (+₹50)':'Standard Packaging: Cardboard Box'}`:''}`).join('\n')+`\n\nTotal: ${money(total)}\nPlease confirm availability!`;window.open(`https://wa.me/${number}?text=${encodeURIComponent(text)}`,'_blank','noopener');});
 });
