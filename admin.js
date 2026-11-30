@@ -19,7 +19,7 @@ const money=n=>n==null?'Pending':`₹${Number(n).toLocaleString('en-IN')}`;
 const fmtDate=d=>d?new Date(d+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'}):'No date';
 function filteredRows(){const q=(document.querySelector('#searchOrders')?.value||'').trim().toLowerCase(),sf=document.querySelector('#statusFilter')?.value||'all',df=document.querySelector('#dateFilter')?.value||'';return rows.filter(o=>{const hay=`${o.id} ${o.customer_name||''} ${o.phone||''}`.toLowerCase();return(!q||hay.includes(q))&&(sf==='all'||o.status===sf)&&(!df||o.requested_date===df)})}
 function orderCard(o){
-  const items=Array.isArray(o.items)?o.items.map(i=>`${esc(i.name)} × ${Number(i.qty)||1}`).join('<br>'):'—';
+  const items=Array.isArray(o.items)?o.items.map(i=>`${esc(i.name)} × ${Number(i.qty)||1}${i.packaging?`<br><small>${esc(i.packaging==='Steel Tin'?'Premium Packaging: Steel Tin (+₹50)':'Standard Packaging: Cardboard Box')}</small>`:''}`).join('<br>'):'—';
   const phone=String(o.phone||'').replace(/\D/g,'');
   const wa=phone?`https://wa.me/${phone.length===10?'91'+phone:phone}?text=${encodeURIComponent(`Hi ${o.customer_name||'there'}, update regarding your Ms. Lil Baker order ${code(o.id)}: your order is now ${(o.status||'new').toUpperCase()}.`)}`:'#';
   const next=NEXT_STATUS[o.status];
