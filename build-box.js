@@ -1,5 +1,5 @@
 (() => {
-  const eligibleCategories = ['brownies', 'cookies', 'cookies', 'small treats', 'treats', 'desserts'];
+  const eligibleCategories = ['brownies', 'cookies', 'small treats', 'treats', 'desserts'];
   const boxSizes = [4, 6, 9, 12];
   let boxSize = 6;
   const selected = new Map();
