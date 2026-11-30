@@ -1,5 +1,5 @@
 (() => {
-  const eligibleCategories = ['brownies', 'cupcakes', 'cookies', 'small treats', 'treats', 'desserts'];
+  const eligibleCategories = ['brownies', 'cookies', 'cookies', 'small treats', 'treats', 'desserts'];
   const boxSizes = [4, 6, 9, 12];
   let boxSize = 6;
   const selected = new Map();
@@ -16,7 +16,7 @@
     if (!shell) return;
     const available = eligible();
     if (!available.length) {
-      shell.innerHTML = `<div class="box-empty"><span class="box-empty-mark">✦</span><h3>The treat shelf is getting ready.</h3><p>Build-a-Box will appear here as soon as brownies, cookies, cupcakes or small treats are added to the menu.</p><a class="text-link" href="#menu">See the current menu <span>→</span></a></div>`;
+      shell.innerHTML = `<div class="box-empty"><span class="box-empty-mark">✦</span><h3>The treat shelf is getting ready.</h3><p>Build-a-Box will appear here as soon as brownies, cookies or small treats are added to the menu.</p><a class="text-link" href="#menu">See the current menu <span>→</span></a></div>`;
       return;
     }
     const filled = count();
