@@ -50,7 +50,7 @@ function renderProducts(){
   let list=activeCat==='all'?allProducts:allProducts.filter(p=>(p.category||'').toLowerCase()===activeCat.toLowerCase());
   if(query) list=list.filter(p=>(`${p.name||''} ${p.description||''} ${p.category||''}`).toLowerCase().includes(query.toLowerCase()));
   if(!list.length){grid.innerHTML='<div class="empty-cart"><h4>Nothing here yet.</h4><p>Try another search.</p></div>';return;}
-  const categoryOrder=['Cakes','Tins','Brownies','Cheesecakes','Cupcakes'];
+  const categoryOrder=['Cakes','Tins','Tubs','Brownies','Cheesecakes','Cupcakes'];
   const grouped={};
   list.forEach(p=>{const category=p.category||'Other';(grouped[category] ||= []).push(p);});
   const categories=activeCat==='all' ? [...categoryOrder.filter(cat=>grouped[cat]), ...Object.keys(grouped).filter(cat=>!categoryOrder.includes(cat))] : [activeCat];
