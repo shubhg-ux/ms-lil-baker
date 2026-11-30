@@ -44,3 +44,12 @@
   .navbar>.brand{font-size:18px}
   .bag-btn{flex-basis:40px!important;width:40px!important}
 }
+
+
+/* Admin-managed storefront logo */
+.site-logo{display:block;width:auto;max-width:180px;height:46px;max-height:46px;object-fit:contain;object-position:left center}
+.site-logo[hidden]{display:none!important}
+.brand.has-custom-logo{display:inline-flex;align-items:center;gap:10px;max-width:100%}
+.brand.has-custom-logo .brand-text{display:none}
+footer .brand.has-custom-logo .site-logo{max-width:160px;height:42px}
+@media(max-width:760px){.navbar>.brand.has-custom-logo{max-width:calc(100% - 58px);min-width:0}.navbar>.brand.has-custom-logo .site-logo{max-width:min(170px,100%);height:40px}.navbar>.brand.has-custom-logo{overflow:hidden}}
