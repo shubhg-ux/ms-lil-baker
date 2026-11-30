@@ -87,7 +87,7 @@ function productById(id){return allProducts.find(p=>String(p.id)===String(id));}
 function addProduct(id){
   const product=productById(id);if(!product)return;
   if(String(product.category||'').trim().toLowerCase()==='tins'){openPackagingChoice(product);return;}
-  addProductToCart(product,'Cardboard Box',0);openCart();
+  addProductToCart(product,null,0);
 }
 function addProductToCart(product,packaging,packagingCharge){
   const basePrice=Number(product.price||0),extra=Number(packagingCharge||0);
