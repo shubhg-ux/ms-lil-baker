@@ -20,7 +20,7 @@ const Checkout = (() => {
     if(!client){alert('Order system is unavailable right now. Please try again shortly.');return;}
     button.disabled=true;button.textContent='Placing order…';
     const total=cart.reduce((sum,item)=>sum+Number(item.price||0),0);
-    const items=cart.map(item=>({id:item.id,name:item.name,price:Number(item.price||0),base_price:Number(item.basePrice??item.price??0),details:item.details||'',packaging:item.packaging||null,packaging_charge:Number(item.packagingCharge||0),qty:1}));
+    const items=cart.flatMap(item=>Array.isArray(item.boxItems)?item.boxItems.map(product=>({id:product.id,name:product.name,price:Number(product.price||0),base_price:Number(product.price||0),details:product.category||'',packaging:product.packaging||null,packaging_charge:0,qty:Number(product.qty||1)})):[{id:item.id,name:item.name,price:Number(item.price||0),base_price:Number(item.basePrice??item.price??0),details:item.details||'',packaging:item.packaging||null,packaging_charge:Number(item.packagingCharge||0),qty:1}]);
     const {data,error}=await client.rpc('place_customer_order',{
       p_customer_name:name,
       p_phone:phone,
