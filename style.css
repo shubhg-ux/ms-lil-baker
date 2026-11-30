@@ -15,3 +15,73 @@
 @media(max-width:480px){.hero-actions .btn{width:100%}.hero-visual{min-height:365px}.hero-photo-wrap{height:350px}.floating-note{padding:11px 12px}.floating-note strong{font-size:14px}.floating-note span{font-size:8px}.note-top{top:25px}.note-bottom{bottom:25px}.product-grid{grid-template-columns:1fr}.product-thumb{height:330px}.builder-bottom{align-items:stretch;flex-direction:column}.builder-bottom .btn{width:100%}.size-row label{padding:10px 5px}.drawer{padding:22px}.tracked-head{align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal,.floating-note,.marquee div{animation:none}.btn,.product-card,.gallery-tile img{transition:none}}
 .hidden{display:none!important}
+
+
+/* Mobile-first bakery storefront — tuned to the phone reference layout */
+@media (max-width:600px){
+  body{background:#f7f3ee}
+  .navbar{height:58px;padding:0 16px;background:#63351f;border-bottom:0;color:#fff}
+  .brand{font-size:20px;color:#fff;line-height:1}
+  .brand span{color:#fff}
+  .brand small{display:none}
+  .nav-links{display:none}
+  .bag-btn{border:0;background:transparent;color:#fff;padding:7px 4px;font-size:0;position:relative;width:42px;height:42px}
+  .bag-btn:before{content:"🛒";font-size:22px;line-height:1}
+  .bag-btn b{position:absolute;right:-1px;top:2px;width:18px;height:18px;font-size:9px;margin:0;background:var(--berry);border:2px solid #63351f}
+
+  .hero{padding:38px 18px 48px;gap:25px}
+  .hero h1{font-size:clamp(45px,14vw,62px)}
+  .hero-visual{min-height:330px}
+  .hero-photo-wrap{height:320px;width:min(280px,82%)}
+  .orbit-one{width:330px;height:330px}
+  .orbit-two{width:350px;height:220px}
+  .floating-note{padding:10px 11px}
+  .note-top{left:-2px;top:20px}.note-bottom{right:-2px;bottom:20px}
+
+  .section{padding:54px 14px}
+  .menu.section{padding-top:44px}
+  .menu .section-top{margin-bottom:20px}
+  .menu .section-top h2{font-size:36px;margin-top:8px}
+  .menu .section-top>p{display:none}
+  .menu-toolbar{margin-bottom:14px}
+  .filters{gap:7px;padding-bottom:8px}
+  .filters button{padding:8px 12px;font-size:10px}
+  .search{height:44px;margin-top:2px;padding:7px 12px}
+  .search input{width:100%;font-size:13px}
+
+  /* Product list: image left / details right, like the supplied phone reference. */
+  .product-grid{grid-template-columns:1fr;gap:12px}
+  .product-card{display:grid;grid-template-columns:48% minmax(0,52%);min-height:178px;border:1px solid #eee4dc;background:#fffdf9;box-shadow:none;transform:none!important}
+  .product-card:hover{box-shadow:none}
+  .product-thumb{height:100%;min-height:178px}
+  .product-thumb img{height:100%;object-fit:cover}
+  .product-card:hover .product-thumb img{transform:none}
+  .product-tag{top:9px;left:9px;padding:5px 7px;font-size:7px}
+  .view-pill{display:none}
+  .product-details{padding:13px 12px 11px;display:flex;flex-direction:column;min-width:0}
+  .product-title{font-size:19px;line-height:1.08;margin:0 0 6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .product-desc{font-size:10.5px;line-height:1.35;min-height:0;margin:0;color:#786762;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .product-footer{margin-top:auto;padding-top:10px;align-items:center}
+  .product-price{font:700 21px var(--serif)}
+  .add-btn{padding:7px 10px;font-size:10px;text-transform:uppercase;letter-spacing:.04em}
+
+  .photo-rail{gap:10px}.gallery-tile{min-width:78vw;height:340px}
+  .find-bake.section,.box-section.section,.story.section{padding-top:58px;padding-bottom:58px}
+  .story-photo{height:330px}
+  .final-cta{margin:0 14px 45px;padding:55px 16px}
+  footer{padding:28px 16px}
+
+  .product-modal{padding:10px}
+  .product-modal-card{max-height:94svh;border-radius:14px}
+  .modal-photo{height:300px}
+  .modal-info{padding:28px 20px}
+}
+
+@media (max-width:380px){
+  .product-card{grid-template-columns:46% minmax(0,54%);min-height:165px}
+  .product-thumb{min-height:165px}
+  .product-title{font-size:17px}
+  .product-desc{font-size:10px;-webkit-line-clamp:2}
+  .product-price{font-size:19px}
+  .add-btn{padding:6px 8px;font-size:9px}
+}
