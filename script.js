@@ -16,7 +16,7 @@ let site = {
   gallery_description: 'Fresh bakes from the kitchen. A collection that keeps growing.',
   story_eyebrow: 'A little about Ms. Lil Baker', story_title: 'From a home kitchen to your celebration.',
   story_description: 'Every order is made with attention to the little details — from everyday cravings to birthdays, gifting and the moments that deserve cake.',
-  whatsapp_number: '7838165803'
+  whatsapp_number: '7838165803', logo_url: null
 };
 
 const money = value => `₹${Number(value || 0).toLocaleString('en-IN')}`;
@@ -128,6 +128,18 @@ function initGallery(){
   const hero=document.getElementById('heroPhoto'),story=document.getElementById('storyPhoto');if(hero)hero.src=site.hero_url||site.gallery_urls[0]||'images/cake-01.jpg';if(story)story.src=site.story_url||site.gallery_urls[1]||site.gallery_urls[0]||'images/cake-02.jpg';
   const rail=document.getElementById('photoRail');if(!rail)return;rail.innerHTML=site.gallery_urls.map((src,index)=>{const name=site.gallery_names[index]||`Cake ${String(index+1).padStart(2,'0')}`;return `<button class="gallery-tile" type="button" data-gallery-src="${esc(src)}" aria-label="Open ${esc(name)}"><img src="${esc(src)}" alt="${esc(name)}" loading="lazy"><span>${esc(name)}</span></button>`;}).join('');
 }
+function applyBranding(){
+  document.querySelectorAll('[data-site-brand]').forEach(brand=>{
+    const image=brand.querySelector('.site-logo');
+    const hasLogo=Boolean(site.logo_url);
+    brand.classList.toggle('has-custom-logo',hasLogo);
+    if(image){
+      image.hidden=!hasLogo;
+      if(hasLogo) image.src=site.logo_url;
+      else image.removeAttribute('src');
+    }
+  });
+}
 function applySiteCopy(){const set=(id,value)=>{const el=document.getElementById(id);if(el&&value)el.textContent=value;};set('heroEyebrowText',site.hero_eyebrow);set('heroTitleText',site.hero_title);set('heroDescriptionText',site.hero_description);set('galleryEyebrowText',site.gallery_eyebrow);set('galleryTitleText',site.gallery_title);set('galleryDescriptionText',site.gallery_description);set('storyEyebrowText',site.story_eyebrow);set('storyTitleText',site.story_title);set('storyDescriptionText',site.story_description);}
 function openLightbox(src){const box=document.getElementById('lightbox'),image=document.getElementById('lightboxImage');if(!box||!image)return;image.src=src;box.classList.add('active');}
 function closeLightbox(){document.getElementById('lightbox')?.classList.remove('active');}
@@ -142,7 +154,7 @@ document.addEventListener('click',event=>{
 
 document.addEventListener('DOMContentLoaded',async()=>{
   const quizCss=document.createElement('link');quizCss.rel='stylesheet';quizCss.href='quiz.css';document.head.appendChild(quizCss);
-  await fetchSiteSettings();applySiteCopy();initGallery();renderCart();fetchProducts();initQuiz();
+  await fetchSiteSettings();applyBranding();applySiteCopy();initGallery();renderCart();fetchProducts();initQuiz();
   document.getElementById('mainBrand')?.addEventListener('click',event=>{
     event.preventDefault();
     window.scrollTo({top:0,behavior:'smooth'});
