@@ -1,7 +1,7 @@
 /* Ms. Lil Baker — final visual polish layer */
 :root{--finish-radius:22px}
 body{background:radial-gradient(circle at 12% 8%,rgba(244,220,225,.55),transparent 28%),radial-gradient(circle at 88% 20%,rgba(200,155,69,.08),transparent 24%),var(--cream)}
-.eyebrow span{flex:0 0 26px!important;width:26px!important;height:1px!important;display:block!important}
+.eyebrow > span:first-child{flex:0 0 26px!important;width:26px!important;height:1px!important;display:block!important}.eyebrow > span:not(:first-child){flex:0 1 auto!important;width:auto!important;height:auto!important;display:block!important}
 .navbar{box-shadow:0 8px 30px rgba(64,37,27,.035)}
 .brand{letter-spacing:-.025em}.brand small+small{margin-top:3px}
 .hero{position:relative}.hero:before{content:"";position:absolute;inset:10% auto auto 3%;width:220px;height:220px;border-radius:50%;background:rgba(244,220,225,.35);filter:blur(4px);z-index:-1}
