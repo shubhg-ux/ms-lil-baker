@@ -161,20 +161,24 @@ const Checkout = (() => {
         }]
     );
 
-    const {data,error}=await client.rpc('place_customer_order',{
-      p_customer_name:name,
-      p_phone:phone,
-      p_email:form.email.value.trim()||null,
-      p_requested_date:form.date.value||null,
-      p_delivery_address:form.address.value.trim(),
-      p_notes:form.notes.value.trim()||null,
-      p_items:items,
-      p_delivery_quote_token:deliveryQuote.quote_token
+    const {data,error}=await client.functions.invoke('place-order',{
+      body:{
+        customer_name:name,
+        phone,
+        email:form.email.value.trim()||null,
+        requested_date:form.date.value||null,
+        delivery_address:form.address.value.trim(),
+        notes:form.notes.value.trim()||null,
+        items,
+        delivery_quote_token:deliveryQuote.quote_token
+      }
     });
 
     if(error){
       console.error(error);
-      alert(error.message?.includes('expired') || error.message?.includes('changed')
+      const message=error.context ? await error.context.json().catch(()=>null) : null;
+      const detail=message?.error || error.message || '';
+      alert(detail.includes('expired') || detail.includes('changed')
         ? 'Your delivery quote needs to be refreshed. Please check the address again.'
         : 'We could not place the order. Please try again.');
       button.disabled=false;
@@ -188,7 +192,7 @@ const Checkout = (() => {
       return;
     }
 
-    const order=data?.[0];
+    const order=data?.order;
     if(!order?.order_id || !order?.order_code){
       console.error('Unexpected order response',data);
       alert('The order was received, but we could not generate its customer ID. Please contact the bakery.');
