@@ -8,6 +8,18 @@ const Checkout = (() => {
   let quoteTimer = null;
   let quoteRequestId = 0;
 
+  function setDeliveryDateMinimum() {
+    const input = document.getElementById('deliveryDate');
+    if (!input) return;
+    const d = new Date();
+    d.setHours(0,0,0,0);
+    d.setDate(d.getDate() + 1);
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    input.min = yyyy + '-' + mm + '-' + dd;
+  }
+
   function productSubtotal() {
     return getCart().reduce((sum,item) => sum + Number(item.price || 0), 0);
   }
@@ -116,6 +128,7 @@ const Checkout = (() => {
     if(form?.address) form.address.value = '';
     renderSummary();
     setSubmitEnabled(false);
+    setDeliveryDateMinimum();
     setQuoteStatus('Enter your full delivery address to calculate the charge.');
     modal.classList.add('active');
     modal.setAttribute('aria-hidden','false');
@@ -138,6 +151,8 @@ const Checkout = (() => {
     if(!cart.length){alert('Your bag is empty.');closeModal();return;}
     const name=form.name.value.trim(),phone=form.phone.value.trim();
     if(!name||!phone){alert('Please enter your name and phone number.');return;}
+    if(!form.date.value){alert('Please select your preferred delivery date.');return;}
+    if(form.date.value < form.date.min){alert('Same-day delivery is not available. Please choose tomorrow or a later date.');return;}
     if(!form.address.value.trim()){alert('Please enter your delivery address.');return;}
     if(!deliveryQuote?.eligible || !deliveryQuote?.quote_token){
       alert('Please wait for the delivery charge to be calculated.');
@@ -166,7 +181,7 @@ const Checkout = (() => {
         customer_name:name,
         phone,
         email:form.email.value.trim()||null,
-        requested_date:null,
+        requested_date:form.date.value||null,
         delivery_address:form.address.value.trim(),
         notes:form.notes.value.trim()||null,
         items,
@@ -216,6 +231,7 @@ const Checkout = (() => {
 
   document.addEventListener('DOMContentLoaded',()=>{
     document.getElementById('placeOrderBtn')?.addEventListener('click',openModal);
+    setDeliveryDateMinimum();
     document.getElementById('closeOrderModal')?.addEventListener('click',closeModal);
     document.getElementById('orderModal')?.addEventListener('click',e=>{if(e.target.id==='orderModal')closeModal();});
     document.getElementById('orderForm')?.addEventListener('submit',submitOrder);
