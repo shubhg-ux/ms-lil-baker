@@ -17,7 +17,9 @@ const Checkout = (() => {
     const yyyy = d.getFullYear();
     const mm = String(d.getMonth() + 1).padStart(2, '0');
     const dd = String(d.getDate()).padStart(2, '0');
-    input.min = yyyy + '-' + mm + '-' + dd;
+    const tomorrow = yyyy + '-' + mm + '-' + dd;
+    input.min = tomorrow;
+    if (!input.value || input.value < tomorrow) input.value = tomorrow;
   }
 
   function productSubtotal() {
