@@ -29,9 +29,9 @@ function orderCard(o){
   return `<article class="order-card status-${esc(o.status||'new')}">
     <div class="order-card-top"><div><strong>${code(o.id)}</strong><span>${new Date(o.created_at).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})}</span></div><span class="order-pill">${STATUSES.find(s=>s.key===o.status)?.icon||'•'} ${esc(o.status||'new')}</span></div>
     <div class="customer-name">${esc(o.customer_name)}</div>
-    <div class="order-meta">📅 ${fmtDate(o.requested_date)}<br>📞 ${esc(o.phone)}</div>
+    <div class="order-meta">📅 ${fmtDate(o.requested_date)}<br>📞 ${esc(o.phone)}${o.delivery_distance_km!=null?`<br>🚚 ${Number(o.delivery_distance_km).toFixed(2)} km · ${money(o.delivery_fee)}`:""}${o.delivery_address?`<br>📍 ${esc(o.delivery_address)}`:""}</div>
     <div class="order-items">${items}</div>
-    <div class="order-bottom"><strong>${money(o.total_amount)}</strong>${phone?`<a class="btn-wa-sm" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div>
+    <div class="order-bottom"><div><small>Delivery: ${money(o.delivery_fee)}</small><strong>${money(o.total_amount)}</strong></div>${phone?`<a class="btn-wa-sm" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div>
     ${hasAction?`<div class="order-actions">
       ${next?`<button class="btn-move" data-id="${o.id}" data-status="${next}">${nextLabel} →</button>`:''}
       ${isNew?`<button class="btn-reject-order" data-id="${o.id}">Reject</button>`:''}
