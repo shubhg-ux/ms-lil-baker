@@ -166,7 +166,7 @@ const Checkout = (() => {
         customer_name:name,
         phone,
         email:form.email.value.trim()||null,
-        requested_date:form.date.value||null,
+        requested_date:null,
         delivery_address:form.address.value.trim(),
         notes:form.notes.value.trim()||null,
         items,
